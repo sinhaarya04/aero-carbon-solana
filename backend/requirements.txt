@@ -1,0 +1,7 @@
+solana
+solders
+websockets
+aiohttp
+flask
+flask-cors
+
