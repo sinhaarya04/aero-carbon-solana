@@ -1,9 +1,21 @@
 import { CarbonSeedling } from "@/components/CarbonSeedling";
 import { TierProgress } from "@/components/TierProgress";
 import { Wallet, Leaf, Flame, Award } from "lucide-react";
+import { useWallet } from "@solana/wallet-adapter-react";
 
 const Impact = () => {
+  const { publicKey } = useWallet();
   const burnedTonnes = 3.47;
+
+  // Format wallet address: first 6 chars + ... + last 4 chars
+  const formatWalletAddress = (address: string) => {
+    if (address.length <= 10) return address;
+    return `${address.slice(0, 6)}...${address.slice(-4)}`;
+  };
+
+  const walletDisplay = publicKey 
+    ? formatWalletAddress(publicKey.toBase58())
+    : "Not Connected";
 
   return (
     <div className="min-h-screen bg-background">
@@ -25,10 +37,10 @@ const Impact = () => {
             </div>
             <div>
               <p className="font-mono text-sm font-semibold text-foreground">
-                7xKpR9...3fRmQz
+                {walletDisplay}
               </p>
               <p className="text-xs text-muted-foreground">
-                Connected since Jan 2025 · Sapling Tier
+                {publicKey ? "Connected since Jan 2025" : "Connect wallet to view impact"} · Sapling Tier
               </p>
             </div>
           </div>

@@ -4,6 +4,7 @@ from solana.rpc.api import Client
 from solders.pubkey import Pubkey
 import sqlite3
 import os
+import time
 
 # Connect to Solana Devnet 
 solana_client = Client("https://api.devnet.solana.com")
@@ -102,6 +103,57 @@ def get_impact():
         'totalEvents': total_burn_events,
         'unit': 'tonnes CO₂e'
     })
+
+@app.route('/api/trigger-mock-burn', methods=['POST'])
+def trigger_mock_burn():
+    """Demo endpoint: Manually trigger a mock burn event for live demo"""
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        
+        # Mock burn data
+        wallet_address = "DEMO_WALLET"
+        burn_amount = 0.0125  # 0.0125 tonnes CO₂
+        
+        # Get count for unique signature
+        cursor.execute('SELECT COUNT(*) as count FROM burn_history')
+        count = cursor.fetchone()['count']
+        mock_signature = f"demo_{int(time.time())}_{count}"
+        
+        # 1. Update the TOTAL_STATS row
+        cursor.execute(
+            "UPDATE user_impact SET total_carbon_burned = total_carbon_burned + ? WHERE wallet_address = 'TOTAL_STATS'",
+            (burn_amount,)
+        )
+        
+        # 2. Insert into burn_history
+        cursor.execute(
+            "INSERT INTO burn_history (wallet, amount, sig) VALUES (?, ?, ?)",
+            (wallet_address, burn_amount, mock_signature)
+        )
+        
+        conn.commit()
+        
+        # Get updated total
+        cursor.execute("SELECT total_carbon_burned FROM user_impact WHERE wallet_address = 'TOTAL_STATS'")
+        new_total = cursor.fetchone()['total_carbon_burned']
+        
+        conn.close()
+        
+        print(f"✅ Mock burn triggered: {burn_amount} tonnes. New total: {new_total:.4f}")
+        
+        return jsonify({
+            "success": True,
+            "burnAmount": burn_amount,
+            "newTotal": round(new_total, 4),
+            "message": f"Burned {burn_amount} tonnes CO₂"
+        })
+    except Exception as e:
+        print(f"❌ Error triggering mock burn: {e}")
+        return jsonify({
+            "success": False,
+            "error": str(e)
+        }), 500
 
 if __name__ == '__main__':
     # Force port 5001 to avoid AirPlay conflicts on MacBook Pro

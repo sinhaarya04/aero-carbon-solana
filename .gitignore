@@ -60,3 +60,7 @@ carbon_indexer.db
 # Rust
 Cargo.lock
 target/
+
+# Solana keypairs (never commit)
+*keypair*.json
+id.json

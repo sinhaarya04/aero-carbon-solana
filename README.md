@@ -215,6 +215,7 @@ Update the Program ID in these files after deployment:
 | `GET /api/feed` | Recent burn events (live feed) |
 | `GET /api/impact` | Impact statistics |
 | `GET /api/solana_status` | Solana connection status |
+| `POST /api/trigger-mock-burn` | Demo only: inserts a mock 0.0125 t burn into the local SQLite DB and bumps the total |
 
 ---
 
@@ -285,6 +286,8 @@ spl-token transfer <MINT_ADDRESS> 100 <DESTINATION_ADDRESS>
 - **[IMPLEMENTATION.md](./IMPLEMENTATION.md)** - Architecture & design decisions
 - **[program/scripts/README.md](./program/scripts/README.md)** - Token setup guide
 - **[backend/README.md](./backend/README.md)** - Backend documentation
+- **[frontend/SWAP_SETUP.md](./frontend/SWAP_SETUP.md)** - Configuring the Swap & Offset card (mint and destination addresses)
+- **[frontend/INSTALL_SPL_TOKEN.md](./frontend/INSTALL_SPL_TOKEN.md)** - Troubleshooting the `@solana/spl-token` install
 
 ---
 
